@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 
-/// Visual themes inspired by the slate-charcoal & warm champagne reference UI,
-/// enhanced with true Liquid Glass crystalline rendering.
-enum CalculatorVisualTheme { darkSlate, crystalWhite }
+/// Curated luxury Liquid Glass visual themes:
+/// 1. [obsidianChampagne]: Elevated reference palette (deep slate + luminous champagne gold + pearl prism).
+/// 2. [auroraCrystal]: Futuristic iridescent midnight glass with aqua, lavender & rose-gold caustics.
+/// 3. [pearlSand]: Elevated light reference palette (warm alabaster & sculpted champagne glass).
+enum CalculatorVisualTheme { obsidianChampagne, auroraCrystal, pearlSand }
 
 class GlassToneStyle {
   const GlassToneStyle({
     required this.fillColors,
     required this.foreground,
     required this.rimHighlight,
+    required this.rimIridescent,
     required this.rimSecondary,
+    required this.causticGlow,
     required this.specularAlpha,
     required this.shadowColor,
     required this.matteColor,
@@ -19,7 +23,9 @@ class GlassToneStyle {
   final List<Color> fillColors;
   final Color foreground;
   final Color rimHighlight;
+  final Color rimIridescent;
   final Color rimSecondary;
+  final Color causticGlow;
   final double specularAlpha;
   final Color shadowColor;
   final Color matteColor;
@@ -29,17 +35,23 @@ class GlassToneStyle {
 class CalculatorPalette {
   const CalculatorPalette({
     required this.theme,
+    required this.name,
+    required this.swatchColor,
     required this.brightness,
     required this.backgroundGradient,
-    required this.orbPrimary,
-    required this.orbSecondary,
-    required this.orbAccent,
+    required this.auroraPrimary,
+    required this.auroraSecondary,
+    required this.auroraTertiary,
+    required this.ribbonColor,
+    required this.dockFillColors,
+    required this.dockBorder,
     required this.titleColor,
     required this.subtitleColor,
     required this.displayFillColors,
     required this.displayMatteColor,
     required this.displayBorder,
     required this.expressionColor,
+    required this.operatorHighlightColor,
     required this.previewColor,
     required this.resultColor,
     required this.resultEqualsAccent,
@@ -58,17 +70,23 @@ class CalculatorPalette {
   });
 
   final CalculatorVisualTheme theme;
+  final String name;
+  final Color swatchColor;
   final Brightness brightness;
   final List<Color> backgroundGradient;
-  final Color orbPrimary;
-  final Color orbSecondary;
-  final Color orbAccent;
+  final Color auroraPrimary;
+  final Color auroraSecondary;
+  final Color auroraTertiary;
+  final Color ribbonColor;
+  final List<Color> dockFillColors;
+  final Color dockBorder;
   final Color titleColor;
   final Color subtitleColor;
   final List<Color> displayFillColors;
   final Color displayMatteColor;
   final Color displayBorder;
   final Color expressionColor;
+  final Color operatorHighlightColor;
   final Color previewColor;
   final Color resultColor;
   final Color resultEqualsAccent;
@@ -88,247 +106,534 @@ class CalculatorPalette {
 
   bool get isDark => brightness == Brightness.dark;
 
-  /// Dark Slate & Warm Champagne — faithful to the main reference phone mockup
-  /// elevated with luminous Liquid Glass refraction.
-  static const darkSlate = CalculatorPalette(
-    theme: CalculatorVisualTheme.darkSlate,
+  CalculatorVisualTheme get nextTheme => switch (theme) {
+    CalculatorVisualTheme.obsidianChampagne =>
+      CalculatorVisualTheme.auroraCrystal,
+    CalculatorVisualTheme.auroraCrystal => CalculatorVisualTheme.pearlSand,
+    CalculatorVisualTheme.pearlSand => CalculatorVisualTheme.obsidianChampagne,
+  };
+
+  /// 1. Obsidian Champagne — Luxury Liquid Glass evolution of the reference
+  /// dark slate & warm champagne palette with subtle iridescent prism edges.
+  static const obsidianChampagne = CalculatorPalette(
+    theme: CalculatorVisualTheme.obsidianChampagne,
+    name: 'Obsidiana',
+    swatchColor: Color(0xFFE6D4B5),
     brightness: Brightness.dark,
     backgroundGradient: [
-      Color(0xFF474E55),
-      Color(0xFF3A4047),
-      Color(0xFF2D3339),
+      Color(0xFF1A2028),
+      Color(0xFF28303B),
+      Color(0xFF151A21),
     ],
-    orbPrimary: Color(0x55D8CCB6),
-    orbSecondary: Color(0x458FA8B8),
-    orbAccent: Color(0x40E4D4BA),
-    titleColor: Color(0xFFF0E9DC),
-    subtitleColor: Color(0xFFB3ABA0),
+    auroraPrimary: Color(0x99E8D3B0),
+    auroraSecondary: Color(0x7876B4D8),
+    auroraTertiary: Color(0x66C79CE0),
+    ribbonColor: Color(0x38F6E8CE),
+    dockFillColors: [
+      Color(0x22FFFFFF),
+      Color(0x10C4D4E4),
+      Color(0x1C141920),
+    ],
+    dockBorder: Color(0x45F4E9D6),
+    titleColor: Color(0xFFF6EFE2),
+    subtitleColor: Color(0xFFA7B0BA),
     displayFillColors: [
-      Color(0x28FFFFFF),
-      Color(0x14E5DAC6),
-      Color(0x10282E34),
+      Color(0x2EFFFFFF),
+      Color(0x18E8D7BC),
+      Color(0x1E182029),
     ],
-    displayMatteColor: Color(0xFF3E444B),
-    displayBorder: Color(0x55F2E9DA),
-    expressionColor: Color(0xFFC8BFB0),
-    previewColor: Color(0xFFB0A99B),
-    resultColor: Color(0xFFE6DCCB),
-    resultEqualsAccent: Color(0xFFCBBFA9),
-    errorColor: Color(0xFFE58C8A),
-    dividerColor: Color(0x88DDD3C2),
-    dividerGlow: Color(0x44EAE0CE),
-    sheetBackground: Color(0xE8373D44),
-    // Deep slate circular crystal buttons (7-9, 4-6, 1-3, .)
+    displayMatteColor: Color(0xFF2C343E),
+    displayBorder: Color(0x66F8EEDD),
+    expressionColor: Color(0xFFC8CED6),
+    operatorHighlightColor: Color(0xFFF0D7AE),
+    previewColor: Color(0xFFB3BCC6),
+    resultColor: Color(0xFFFBF5EA),
+    resultEqualsAccent: Color(0xFFE8D1A8),
+    errorColor: Color(0xFFFF8E96),
+    dividerColor: Color(0xB8EBDAC0),
+    dividerGlow: Color(0x88F0D8B0),
+    sheetBackground: Color(0xE81E242D),
+    // Deep smoked crystal domes with icy-champagne prismatic rims
     numberTone: GlassToneStyle(
-      fillColors: [Color(0x406D7680), Color(0x2C495058), Color(0x36363C42)],
-      foreground: Color(0xFFEAE3D6),
-      rimHighlight: Color(0xB8FFFFFF),
-      rimSecondary: Color(0x42D8CEBD),
-      specularAlpha: 0.24,
-      shadowColor: Color(0x5A1C2024),
-      matteColor: Color(0xFF4C535A),
-      matteBorder: Color(0x66929BA3),
+      fillColors: [
+        Color(0x48FFFFFF),
+        Color(0x22556478),
+        Color(0x38202833),
+      ],
+      foreground: Color(0xFFF5EFE6),
+      rimHighlight: Color(0xE0FFFFFF),
+      rimIridescent: Color(0x8892D7F8),
+      rimSecondary: Color(0x68E8D4B4),
+      causticGlow: Color(0x2A98C8E8),
+      specularAlpha: 0.34,
+      shadowColor: Color(0x780B0E13),
+      matteColor: Color(0xFF39424D),
+      matteBorder: Color(0x668D9AA8),
     ),
-    // Warm sand / champagne crystal buttons (AC, ±, %)
+    // Frosted champagne-gold crystal utilities (AC, ±, %)
     utilityTone: GlassToneStyle(
-      fillColors: [Color(0xC4E3D9C7), Color(0xA6CFC3AE), Color(0xB3BFAEA0)],
-      foreground: Color(0xFF353B41),
-      rimHighlight: Color(0xECFFFFFF),
-      rimSecondary: Color(0x70FFF6E8),
-      specularAlpha: 0.42,
-      shadowColor: Color(0x4822262A),
-      matteColor: Color(0xFFD2C7B4),
-      matteBorder: Color(0xAAECE4D6),
-    ),
-    // Warm champagne crystal operator column (÷, ×, -, +)
-    operatorTone: GlassToneStyle(
-      fillColors: [Color(0xCBE7DDCB), Color(0xAED3C7B2), Color(0xB8C5B8A2)],
-      foreground: Color(0xFF30363C),
-      rimHighlight: Color(0xF2FFFFFF),
-      rimSecondary: Color(0x78FFF7EB),
-      specularAlpha: 0.46,
-      shadowColor: Color(0x4C1F2327),
-      matteColor: Color(0xFFD5C9B5),
-      matteBorder: Color(0xBBF0E8DA),
-    ),
-    // Equals button — luminous golden champagne crystal
-    equalsTone: GlassToneStyle(
-      fillColors: [Color(0xDCEDE3D1), Color(0xC2D9CCA8), Color(0xC9CBB99B)],
-      foreground: Color(0xFF282E34),
+      fillColors: [
+        Color(0xD8F2E4CC),
+        Color(0xB4D8C4A3),
+        Color(0xC2C2AC88),
+      ],
+      foreground: Color(0xFF1F252D),
       rimHighlight: Color(0xFAFFFFFF),
-      rimSecondary: Color(0x90FFF8E6),
-      specularAlpha: 0.52,
-      shadowColor: Color(0x52D8C9AE),
-      matteColor: Color(0xFFDCCEB7),
-      matteBorder: Color(0xCCF5EEE0),
+      rimIridescent: Color(0xB8FFF4DF),
+      rimSecondary: Color(0x90FFE5BC),
+      causticGlow: Color(0x4AEBD4AE),
+      specularAlpha: 0.56,
+      shadowColor: Color(0x5812161C),
+      matteColor: Color(0xFFD6C7AE),
+      matteBorder: Color(0xCCF3E8D6),
     ),
-    // Wide 0 pill — matching the reference image's warm sand pill!
+    // Sculpted liquid gold-champagne crystal operators (÷, ×, -, +)
+    operatorTone: GlassToneStyle(
+      fillColors: [
+        Color(0xE0F6E7CD),
+        Color(0xBEDCC59F),
+        Color(0xC8C7AD82),
+      ],
+      foreground: Color(0xFF1B2028),
+      rimHighlight: Color(0xFCFFFFFF),
+      rimIridescent: Color(0xC4FFF3D6),
+      rimSecondary: Color(0x98FFE0A8),
+      causticGlow: Color(0x58F2D6A4),
+      specularAlpha: 0.62,
+      shadowColor: Color(0x5A11151A),
+      matteColor: Color(0xFFDECBA9),
+      matteBorder: Color(0xD8F8EDD8),
+    ),
+    // Jewel-like radiant liquid amber-gold equals button
+    equalsTone: GlassToneStyle(
+      fillColors: [
+        Color(0xF0FFF1D6),
+        Color(0xDCE8CA96),
+        Color(0xE2CFA86E),
+      ],
+      foreground: Color(0xFF181C22),
+      rimHighlight: Color(0xFFFFFFFF),
+      rimIridescent: Color(0xCCFFE9B8),
+      rimSecondary: Color(0xB0FFF2D6),
+      causticGlow: Color(0x78F5D496),
+      specularAlpha: 0.72,
+      shadowColor: Color(0x70E6C488),
+      matteColor: Color(0xFFE6CE9F),
+      matteBorder: Color(0xECFFF4DF),
+    ),
+    // Wide 0 champagne-pearl crystal pill (faithful to reference image)
     zeroTone: GlassToneStyle(
-      fillColors: [Color(0xC2E1D7C5), Color(0xA4CCC0AB), Color(0xB0BFB39E)],
-      foreground: Color(0xFF363C42),
-      rimHighlight: Color(0xEAFFFFFF),
-      rimSecondary: Color(0x6EFFF5E6),
-      specularAlpha: 0.40,
-      shadowColor: Color(0x481F2428),
-      matteColor: Color(0xFFD0C5B2),
-      matteBorder: Color(0xAAEAE1D2),
+      fillColors: [
+        Color(0xD6EFE2CB),
+        Color(0xB2D6C3A4),
+        Color(0xC0BFA988),
+      ],
+      foreground: Color(0xFF1E242B),
+      rimHighlight: Color(0xFAFFFFFF),
+      rimIridescent: Color(0xA8FFF4E2),
+      rimSecondary: Color(0x88FFE6BE),
+      causticGlow: Color(0x46E8D1AB),
+      specularAlpha: 0.54,
+      shadowColor: Color(0x5812161C),
+      matteColor: Color(0xFFD5C6AE),
+      matteBorder: Color(0xC8F0E4D0),
     ),
-    // Scientific keys — frosted cool slate crystal
+    // Frosted sapphire-slate crystal scientific keys
     scienceTone: GlassToneStyle(
-      fillColors: [Color(0x3664707C), Color(0x2447505A), Color(0x2E3B434B)],
-      foreground: Color(0xFFE4DAC8),
-      rimHighlight: Color(0x8EFFFFFF),
-      rimSecondary: Color(0x38D5CBB8),
-      specularAlpha: 0.18,
-      shadowColor: Color(0x401A1F24),
-      matteColor: Color(0xFF454C54),
-      matteBorder: Color(0x52808A94),
+      fillColors: [
+        Color(0x3E7D93AE),
+        Color(0x26445468),
+        Color(0x34283340),
+      ],
+      foreground: Color(0xFFECE2D2),
+      rimHighlight: Color(0xB2FFFFFF),
+      rimIridescent: Color(0x668ED0F5),
+      rimSecondary: Color(0x4AE6D3B5),
+      causticGlow: Color(0x2482B9DA),
+      specularAlpha: 0.24,
+      shadowColor: Color(0x500C1015),
+      matteColor: Color(0xFF333D48),
+      matteBorder: Color(0x5E7E90A4),
     ),
-    // Quick controls & header chips
+    // Translucent glass control pills
     controlTone: GlassToneStyle(
-      fillColors: [Color(0x30FFFFFF), Color(0x18D8CEBC), Color(0x20353B42)],
-      foreground: Color(0xFFE4DBCC),
-      rimHighlight: Color(0x88FFFFFF),
-      rimSecondary: Color(0x36E2D7C4),
-      specularAlpha: 0.22,
-      shadowColor: Color(0x38191D21),
-      matteColor: Color(0xFF474E56),
-      matteBorder: Color(0x588A929A),
+      fillColors: [
+        Color(0x34FFFFFF),
+        Color(0x18BFD2E6),
+        Color(0x241B222B),
+      ],
+      foreground: Color(0xFFECE5D9),
+      rimHighlight: Color(0xB0FFFFFF),
+      rimIridescent: Color(0x6098D5F4),
+      rimSecondary: Color(0x4CEAD6B8),
+      causticGlow: Color(0x229BCBE8),
+      specularAlpha: 0.28,
+      shadowColor: Color(0x440D1116),
+      matteColor: Color(0xFF343D47),
+      matteBorder: Color(0x668594A4),
     ),
-    // Active toggle chip (e.g., Liquid Glass ON, 2nd ON, Scientific ON)
+    // Glowing active chip
     activeControlTone: GlassToneStyle(
-      fillColors: [Color(0xCBE7DDCB), Color(0xAED3C6B0), Color(0xB8C4B69F)],
-      foreground: Color(0xFF2D3339),
-      rimHighlight: Color(0xF5FFFFFF),
-      rimSecondary: Color(0x80FFF8EA),
-      specularAlpha: 0.45,
-      shadowColor: Color(0x44D6C8B0),
-      matteColor: Color(0xFFD6CAB6),
-      matteBorder: Color(0xCCF2EAE0),
+      fillColors: [
+        Color(0xE0F5E7CE),
+        Color(0xC0DBC49E),
+        Color(0xCAC5AB81),
+      ],
+      foreground: Color(0xFF1A2027),
+      rimHighlight: Color(0xFCFFFFFF),
+      rimIridescent: Color(0xB8FFF3DA),
+      rimSecondary: Color(0x90FFE2B2),
+      causticGlow: Color(0x56EFD3A4),
+      specularAlpha: 0.56,
+      shadowColor: Color(0x56DFC292),
+      matteColor: Color(0xFFDECBA9),
+      matteBorder: Color(0xDCF7ECD8),
     ),
   );
 
-  /// Pearl white with icy reflections for a clean crystal-glass surface.
-  static const crystalWhite = CalculatorPalette(
-    theme: CalculatorVisualTheme.crystalWhite,
+  /// 2. Aurora Crystal — Ultra-novel iridescent Apple Liquid Glass aesthetic
+  /// with midnight indigo depths, neon-aqua & amethyst-pearl refraction.
+  static const auroraCrystal = CalculatorPalette(
+    theme: CalculatorVisualTheme.auroraCrystal,
+    name: 'Aurora',
+    swatchColor: Color(0xFF7BE8FF),
+    brightness: Brightness.dark,
+    backgroundGradient: [
+      Color(0xFF0D1326),
+      Color(0xFF181D3A),
+      Color(0xFF11152A),
+    ],
+    auroraPrimary: Color(0xAA47D8FF),
+    auroraSecondary: Color(0x99B56BFF),
+    auroraTertiary: Color(0x88FF78B9),
+    ribbonColor: Color(0x4488F0FF),
+    dockFillColors: [
+      Color(0x26FFFFFF),
+      Color(0x1295C8FF),
+      Color(0x2010142A),
+    ],
+    dockBorder: Color(0x52B4E8FF),
+    titleColor: Color(0xFFF2F8FF),
+    subtitleColor: Color(0xFFA0B3D2),
+    displayFillColors: [
+      Color(0x30FFFFFF),
+      Color(0x1C7CCBFF),
+      Color(0x24131934),
+    ],
+    displayMatteColor: Color(0xFF1B2340),
+    displayBorder: Color(0x6EC8ECFF),
+    expressionColor: Color(0xFFBBD0EB),
+    operatorHighlightColor: Color(0xFF7BEBFF),
+    previewColor: Color(0xFF9EB9DC),
+    resultColor: Color(0xFFFFFFFF),
+    resultEqualsAccent: Color(0xFF7BEBFF),
+    errorColor: Color(0xFFFF7DA6),
+    dividerColor: Color(0xCC7BEBFF),
+    dividerGlow: Color(0x9964D2FF),
+    sheetBackground: Color(0xEB141932),
+    numberTone: GlassToneStyle(
+      fillColors: [
+        Color(0x46FFFFFF),
+        Color(0x226888C8),
+        Color(0x3A1A2348),
+      ],
+      foreground: Color(0xFFF4F8FF),
+      rimHighlight: Color(0xE8FFFFFF),
+      rimIridescent: Color(0xAA6EE6FF),
+      rimSecondary: Color(0x80C886FF),
+      causticGlow: Color(0x3C6CD8FF),
+      specularAlpha: 0.38,
+      shadowColor: Color(0x7A070A18),
+      matteColor: Color(0xFF232C50),
+      matteBorder: Color(0x6E7DA2E0),
+    ),
+    utilityTone: GlassToneStyle(
+      fillColors: [
+        Color(0x9ED8C8FF),
+        Color(0x78A98EFF),
+        Color(0x887C68D4),
+      ],
+      foreground: Color(0xFFFFFFFF),
+      rimHighlight: Color(0xFAFFFFFF),
+      rimIridescent: Color(0xC2F2B8FF),
+      rimSecondary: Color(0x9888E8FF),
+      causticGlow: Color(0x58B68AFF),
+      specularAlpha: 0.54,
+      shadowColor: Color(0x66160F38),
+      matteColor: Color(0xFF6B58B8),
+      matteBorder: Color(0xB8CBB8FF),
+    ),
+    operatorTone: GlassToneStyle(
+      fillColors: [
+        Color(0xB09CF4FF),
+        Color(0x8C58CFF5),
+        Color(0x983EA5E8),
+      ],
+      foreground: Color(0xFF0A1628),
+      rimHighlight: Color(0xFCFFFFFF),
+      rimIridescent: Color(0xD0B6FCFF),
+      rimSecondary: Color(0xA0E2A4FF),
+      causticGlow: Color(0x6856D8FF),
+      specularAlpha: 0.64,
+      shadowColor: Color(0x640A2C46),
+      matteColor: Color(0xFF56C6EC),
+      matteBorder: Color(0xD8BDF6FF),
+    ),
+    equalsTone: GlassToneStyle(
+      fillColors: [
+        Color(0xDEFFB3DC),
+        Color(0xC8CC7EFF),
+        Color(0xD463D4FF),
+      ],
+      foreground: Color(0xFF0E1124),
+      rimHighlight: Color(0xFFFFFFFF),
+      rimIridescent: Color(0xDCFFD4EC),
+      rimSecondary: Color(0xB89CF5FF),
+      causticGlow: Color(0x88C884FF),
+      specularAlpha: 0.74,
+      shadowColor: Color(0x789F6EFF),
+      matteColor: Color(0xFFC582FF),
+      matteBorder: Color(0xECFFD6F2),
+    ),
+    zeroTone: GlassToneStyle(
+      fillColors: [
+        Color(0x8E9EEBFF),
+        Color(0x6865A4F0),
+        Color(0x784870C4),
+      ],
+      foreground: Color(0xFFFFFFFF),
+      rimHighlight: Color(0xF5FFFFFF),
+      rimIridescent: Color(0xB88EF0FF),
+      rimSecondary: Color(0x8AD092FF),
+      causticGlow: Color(0x5468C4FF),
+      specularAlpha: 0.50,
+      shadowColor: Color(0x60091834),
+      matteColor: Color(0xFF4C7CC8),
+      matteBorder: Color(0xB8A6DCFF),
+    ),
+    scienceTone: GlassToneStyle(
+      fillColors: [
+        Color(0x3A89A8F0),
+        Color(0x24465896),
+        Color(0x321F2A56),
+      ],
+      foreground: Color(0xFFE5EEFF),
+      rimHighlight: Color(0xBCFFFFFF),
+      rimIridescent: Color(0x7876D8FF),
+      rimSecondary: Color(0x5CC88AFF),
+      causticGlow: Color(0x2E74B4FF),
+      specularAlpha: 0.26,
+      shadowColor: Color(0x52080C1E),
+      matteColor: Color(0xFF202A4E),
+      matteBorder: Color(0x667494D6),
+    ),
+    controlTone: GlassToneStyle(
+      fillColors: [
+        Color(0x36FFFFFF),
+        Color(0x1C84C2FF),
+        Color(0x28172040),
+      ],
+      foreground: Color(0xFFEAF2FF),
+      rimHighlight: Color(0xBCFFFFFF),
+      rimIridescent: Color(0x7278E2FF),
+      rimSecondary: Color(0x56C48AFF),
+      causticGlow: Color(0x2878D0FF),
+      specularAlpha: 0.30,
+      shadowColor: Color(0x48070B1A),
+      matteColor: Color(0xFF222C4E),
+      matteBorder: Color(0x667A9CD4),
+    ),
+    activeControlTone: GlassToneStyle(
+      fillColors: [
+        Color(0xBA9CF4FF),
+        Color(0x9660D2FA),
+        Color(0xA444A8EA),
+      ],
+      foreground: Color(0xFF0A1426),
+      rimHighlight: Color(0xFCFFFFFF),
+      rimIridescent: Color(0xD0C2FDFF),
+      rimSecondary: Color(0x98DCA8FF),
+      causticGlow: Color(0x6664DCFF),
+      specularAlpha: 0.60,
+      shadowColor: Color(0x5A36A8E4),
+      matteColor: Color(0xFF5DCBF0),
+      matteBorder: Color(0xD8C2F8FF),
+    ),
+  );
+
+  /// 3. Pearl Sand — Radiant sunlit alabaster & warm champagne crystal
+  /// (elevated evolution of the light beige reference calculator).
+  static const pearlSand = CalculatorPalette(
+    theme: CalculatorVisualTheme.pearlSand,
+    name: 'Perla',
+    swatchColor: Color(0xFFF5ECE0),
     brightness: Brightness.light,
     backgroundGradient: [
-      Color(0xFFF9FCFE),
-      Color(0xFFEDF5F8),
-      Color(0xFFDDEBF0),
+      Color(0xFFECE4D6),
+      Color(0xFFDED2BF),
+      Color(0xFFD5C6B0),
     ],
-    orbPrimary: Color(0x88FFFFFF),
-    orbSecondary: Color(0x779BC7D1),
-    orbAccent: Color(0x68D8E9E4),
-    titleColor: Color(0xFF26343B),
-    subtitleColor: Color(0xFF6E818A),
+    auroraPrimary: Color(0xCCFFFFFF),
+    auroraSecondary: Color(0x88A7D4E8),
+    auroraTertiary: Color(0x88F0C7B4),
+    ribbonColor: Color(0x66FFFFFF),
+    dockFillColors: [
+      Color(0x88FFFFFF),
+      Color(0x4AF6F0E4),
+      Color(0x56E4D8C5),
+    ],
+    dockBorder: Color(0xDCFFFFFF),
+    titleColor: Color(0xFF2B3139),
+    subtitleColor: Color(0xFF6B655B),
     displayFillColors: [
-      Color(0xD6FFFFFF),
-      Color(0xC8F6FBFD),
-      Color(0xA8E8F0F4),
+      Color(0xCCFFFFFF),
+      Color(0x9EF7F1E7),
+      Color(0xA6EAE0D0),
     ],
-    displayMatteColor: Color(0xFFF8FCFE),
-    displayBorder: Color(0xFFC5DCE2),
-    expressionColor: Color(0xFF687D87),
-    previewColor: Color(0xFF66818C),
-    resultColor: Color(0xFF243239),
-    resultEqualsAccent: Color(0xFF6B929D),
-    errorColor: Color(0xFFB24A4A),
-    dividerColor: Color(0x8885AEB9),
-    dividerGlow: Color(0x70D9EFF4),
-    sheetBackground: Color(0xF2F7FBFC),
-    // Pearl-white crystal buttons
+    displayMatteColor: Color(0xFFF2ECE1),
+    displayBorder: Color(0xECFFFFFF),
+    expressionColor: Color(0xFF6A645B),
+    operatorHighlightColor: Color(0xFF8B643C),
+    previewColor: Color(0xFF7B7469),
+    resultColor: Color(0xFF242A32),
+    resultEqualsAccent: Color(0xFF8C6B47),
+    errorColor: Color(0xFFC0454B),
+    dividerColor: Color(0x969C8A70),
+    dividerGlow: Color(0xB8FFFFFF),
+    sheetBackground: Color(0xF0F2ECE1),
     numberTone: GlassToneStyle(
-      fillColors: [Color(0xDBFFFFFF), Color(0xBDDDEAF0), Color(0xB0F4FAFC)],
-      foreground: Color(0xFF29383F),
-      rimHighlight: Color(0xFAFFFFFF),
-      rimSecondary: Color(0x82A8CAD2),
-      specularAlpha: 0.58,
-      shadowColor: Color(0x38556F78),
-      matteColor: Color(0xFFF4F9FB),
-      matteBorder: Color(0xD8FFFFFF),
-    ),
-    // Soft blue-grey crystal utility buttons
-    utilityTone: GlassToneStyle(
-      fillColors: [Color(0xD8E9F0F3), Color(0xC5D8E2E8), Color(0xD4E5EAED)],
-      foreground: Color(0xFF2D3B42),
-      rimHighlight: Color(0xF5FFFFFF),
-      rimSecondary: Color(0x7798BBC5),
-      specularAlpha: 0.48,
-      shadowColor: Color(0x38586F77),
-      matteColor: Color(0xFFE3EDF0),
-      matteBorder: Color(0xD5FFFFFF),
-    ),
-    // Frosted aqua operator keys
-    operatorTone: GlassToneStyle(
-      fillColors: [Color(0xD5EAF0F2), Color(0xBFD0E2E6), Color(0xC8D7E8E9)],
-      foreground: Color(0xFF2D454C),
-      rimHighlight: Color(0xF5FFFFFF),
-      rimSecondary: Color(0x8895C6CB),
-      specularAlpha: 0.52,
-      shadowColor: Color(0x3B4D737C),
-      matteColor: Color(0xFFD7E6E9),
-      matteBorder: Color(0xD8FFFFFF),
-    ),
-    // The equals key glows softly in pale mint
-    equalsTone: GlassToneStyle(
-      fillColors: [Color(0xE2E2F3ED), Color(0xCED0E7E1), Color(0xD8C8E1DD)],
-      foreground: Color(0xFF24423B),
+      fillColors: [
+        Color(0xDEFFFFFF),
+        Color(0xB0F9F4EB),
+        Color(0xBCECE3D4),
+      ],
+      foreground: Color(0xFF2B3139),
       rimHighlight: Color(0xFFFFFFFF),
-      rimSecondary: Color(0xAA9CCFC4),
-      specularAlpha: 0.58,
-      shadowColor: Color(0x50628681),
-      matteColor: Color(0xFFD5E9E2),
-      matteBorder: Color(0xE8FFFFFF),
+      rimIridescent: Color(0xA0B8E2F4),
+      rimSecondary: Color(0x8ED8C4A8),
+      causticGlow: Color(0x55FFFFFF),
+      specularAlpha: 0.68,
+      shadowColor: Color(0x30726450),
+      matteColor: Color(0xFFF5EFE6),
+      matteBorder: Color(0xECFFFFFF),
     ),
-    // The zero pill stands out without breaking the white palette
+    utilityTone: GlassToneStyle(
+      fillColors: [
+        Color(0xD4EFE4D1),
+        Color(0xB0DDCEB5),
+        Color(0xBCCEBCA0),
+      ],
+      foreground: Color(0xFF262C33),
+      rimHighlight: Color(0xFCFFFFFF),
+      rimIridescent: Color(0x9CFCE4C8),
+      rimSecondary: Color(0x88B49E80),
+      causticGlow: Color(0x48E8D3B2),
+      specularAlpha: 0.54,
+      shadowColor: Color(0x366D5E49),
+      matteColor: Color(0xFFDFD2BC),
+      matteBorder: Color(0xDCF7F0E4),
+    ),
+    operatorTone: GlassToneStyle(
+      fillColors: [
+        Color(0xD8E6D7BE),
+        Color(0xB8D2BE9E),
+        Color(0xC2C2AC8A),
+      ],
+      foreground: Color(0xFF22272E),
+      rimHighlight: Color(0xFCFFFFFF),
+      rimIridescent: Color(0xA4FFE6C4),
+      rimSecondary: Color(0x8EA48E6E),
+      causticGlow: Color(0x50DEC59C),
+      specularAlpha: 0.56,
+      shadowColor: Color(0x3C645642),
+      matteColor: Color(0xFFD2C1A6),
+      matteBorder: Color(0xD6F2E8D6),
+    ),
+    equalsTone: GlassToneStyle(
+      fillColors: [
+        Color(0xDC55606E),
+        Color(0xC83C4552),
+        Color(0xD42A313C),
+      ],
+      foreground: Color(0xFFF9F3E9),
+      rimHighlight: Color(0xEEFFFFFF),
+      rimIridescent: Color(0x88A6D6EE),
+      rimSecondary: Color(0x80E8D2AE),
+      causticGlow: Color(0x523E4856),
+      specularAlpha: 0.44,
+      shadowColor: Color(0x582D343E),
+      matteColor: Color(0xFF3E4752),
+      matteBorder: Color(0x9E96A2AE),
+    ),
     zeroTone: GlassToneStyle(
-      fillColors: [Color(0xE0FFFFFF), Color(0xCBE5F0F3), Color(0xB9F2F8FA)],
-      foreground: Color(0xFF29383F),
-      rimHighlight: Color(0xFAFFFFFF),
-      rimSecondary: Color(0x82A8CAD2),
-      specularAlpha: 0.58,
-      shadowColor: Color(0x38556F78),
-      matteColor: Color(0xFFF4F9FB),
+      fillColors: [
+        Color(0xE2FFFFFF),
+        Color(0xB6F8F3EA),
+        Color(0xC2EBE1D2),
+      ],
+      foreground: Color(0xFF2A3038),
+      rimHighlight: Color(0xFFFFFFFF),
+      rimIridescent: Color(0x9CB8E0F2),
+      rimSecondary: Color(0x8AD6C2A6),
+      causticGlow: Color(0x54FFFFFF),
+      specularAlpha: 0.68,
+      shadowColor: Color(0x30726450),
+      matteColor: Color(0xFFF4EEE4),
+      matteBorder: Color(0xECFFFFFF),
+    ),
+    scienceTone: GlassToneStyle(
+      fillColors: [
+        Color(0xC2FAF6EF),
+        Color(0x9CEAE0D1),
+        Color(0xAADFD3C0),
+      ],
+      foreground: Color(0xFF343B44),
+      rimHighlight: Color(0xF6FFFFFF),
+      rimIridescent: Color(0x88BCDCF0),
+      rimSecondary: Color(0x74BDA98E),
+      causticGlow: Color(0x38FFFFFF),
+      specularAlpha: 0.46,
+      shadowColor: Color(0x2A6B5F4E),
+      matteColor: Color(0xFFEAE1D3),
+      matteBorder: Color(0xD8FAF6EF),
+    ),
+    controlTone: GlassToneStyle(
+      fillColors: [
+        Color(0xC8FFFFFF),
+        Color(0x9AEFE6D8),
+        Color(0xA6E3D7C5),
+      ],
+      foreground: Color(0xFF323840),
+      rimHighlight: Color(0xF8FFFFFF),
+      rimIridescent: Color(0x8ABEE0F2),
+      rimSecondary: Color(0x78BFA98E),
+      causticGlow: Color(0x40FFFFFF),
+      specularAlpha: 0.50,
+      shadowColor: Color(0x2A6E614E),
+      matteColor: Color(0xFFECE3D5),
       matteBorder: Color(0xDCFFFFFF),
     ),
-    // Scientific keys receive a cool ice-blue tint
-    scienceTone: GlassToneStyle(
-      fillColors: [Color(0xD4EAF2F5), Color(0xBED9E8ED), Color(0xC9DDE9EC)],
-      foreground: Color(0xFF34464E),
-      rimHighlight: Color(0xF0FFFFFF),
-      rimSecondary: Color(0x779BC5CF),
-      specularAlpha: 0.48,
-      shadowColor: Color(0x35526F77),
-      matteColor: Color(0xFFDFEDF0),
-      matteBorder: Color(0xD5FFFFFF),
-    ),
-    // Quick controls stay light and subdued
-    controlTone: GlassToneStyle(
-      fillColors: [Color(0xCFFFFFFF), Color(0xB7EAF2F4), Color(0xC3DCE9EC)],
-      foreground: Color(0xFF34434A),
-      rimHighlight: Color(0xEEFFFFFF),
-      rimSecondary: Color(0x7797BEC7),
-      specularAlpha: 0.48,
-      shadowColor: Color(0x31546D75),
-      matteColor: Color(0xFFE7F0F2),
-      matteBorder: Color(0xE8FFFFFF),
-    ),
-    // Active controls use a slightly stronger icy tint
     activeControlTone: GlassToneStyle(
-      fillColors: [Color(0xE0D7EDF0), Color(0xCFBEDDE3), Color(0xD5D5E9E9)],
-      foreground: Color(0xFF2C4148),
-      rimHighlight: Color(0xFFFFFFFF),
-      rimSecondary: Color(0xA09CCBD1),
-      specularAlpha: 0.54,
-      shadowColor: Color(0x40536F77),
-      matteColor: Color(0xFFD5E7EA),
-      matteBorder: Color(0xE8FFFFFF),
+      fillColors: [
+        Color(0xDC55606E),
+        Color(0xC63B4450),
+        Color(0xD22B323D),
+      ],
+      foreground: Color(0xFFF8F2E7),
+      rimHighlight: Color(0xECFFFFFF),
+      rimIridescent: Color(0x88A6D6EE),
+      rimSecondary: Color(0x78E6D0AC),
+      causticGlow: Color(0x4C3D4754),
+      specularAlpha: 0.42,
+      shadowColor: Color(0x4C2D343E),
+      matteColor: Color(0xFF3E4752),
+      matteBorder: Color(0x9A96A2AE),
     ),
   );
 
   static CalculatorPalette of(CalculatorVisualTheme theme) => switch (theme) {
-    CalculatorVisualTheme.darkSlate => darkSlate,
-    CalculatorVisualTheme.crystalWhite => crystalWhite,
+    CalculatorVisualTheme.obsidianChampagne => obsidianChampagne,
+    CalculatorVisualTheme.auroraCrystal => auroraCrystal,
+    CalculatorVisualTheme.pearlSand => pearlSand,
   };
 }

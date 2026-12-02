@@ -19,19 +19,19 @@ class CalculadoraApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const seed = Color(0xFF86AEBB);
+    const seed = Color(0xFFE6D4B5);
     return MaterialApp(
       title: 'Calculadora Liquid Glass',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        brightness: Brightness.light,
+        brightness: Brightness.dark,
         fontFamily: 'Roboto',
-        scaffoldBackgroundColor: const Color(0xFFF7FBFD),
+        scaffoldBackgroundColor: const Color(0xFF1A2028),
         colorScheme: ColorScheme.fromSeed(
           seedColor: seed,
-          brightness: Brightness.light,
-          surface: const Color(0xFFF7FBFD),
+          brightness: Brightness.dark,
+          surface: const Color(0xFF1A2028),
         ),
       ),
       home: const CalculatorScreen(),

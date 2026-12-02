@@ -7,6 +7,7 @@ import '../models/calculator_model.dart';
 import '../theme/calculator_theme.dart';
 import '../widgets/calculator_button.dart';
 import '../widgets/calculator_display.dart';
+import '../widgets/liquid_backdrop.dart';
 
 class CalculatorScreen extends StatefulWidget {
   const CalculatorScreen({super.key});
@@ -19,9 +20,10 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   final CalculatorModel _calculator = CalculatorModel();
   final FocusNode _keyboardFocusNode = FocusNode();
 
-  CalculatorVisualTheme _visualTheme = CalculatorVisualTheme.crystalWhite;
+  CalculatorVisualTheme _visualTheme = CalculatorVisualTheme.obsidianChampagne;
   bool _liquidGlass = true;
   bool _scientificExpanded = false;
+  int _interactionPulse = 0;
 
   CalculatorPalette get _palette => CalculatorPalette.of(_visualTheme);
 
@@ -64,19 +66,24 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   }
 
   void _press(String key) {
-    setState(() => _calculator.press(key));
+    setState(() {
+      _calculator.press(key);
+      _interactionPulse++;
+    });
   }
 
-  void _toggleTheme() {
+  void _cycleTheme() {
     setState(() {
-      _visualTheme = _visualTheme == CalculatorVisualTheme.darkSlate
-          ? CalculatorVisualTheme.crystalWhite
-          : CalculatorVisualTheme.darkSlate;
+      _visualTheme = _palette.nextTheme;
+      _interactionPulse++;
     });
   }
 
   void _toggleLiquidGlass() {
-    setState(() => _liquidGlass = !_liquidGlass);
+    setState(() {
+      _liquidGlass = !_liquidGlass;
+      _interactionPulse++;
+    });
   }
 
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
@@ -150,14 +157,14 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         SnackBar(
           behavior: SnackBarBehavior.floating,
           backgroundColor: palette.isDark
-              ? const Color(0xE62E343B)
-              : const Color(0xE63A4046),
+              ? const Color(0xEA1E2532)
+              : const Color(0xEA2B323C),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
           ),
           content: const Text(
             'Copiado al portapapeles',
-            style: TextStyle(color: Color(0xFFF3ECE0)),
+            style: TextStyle(color: Color(0xFFF6EFE2)),
           ),
           duration: const Duration(seconds: 1),
         ),
@@ -179,20 +186,20 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(30),
+                  borderRadius: BorderRadius.circular(32),
                   child: BackdropFilter(
                     filter: ImageFilter.blur(
-                      sigmaX: liquidGlass ? 22 : 8,
-                      sigmaY: liquidGlass ? 22 : 8,
+                      sigmaX: liquidGlass ? 26 : 10,
+                      sigmaY: liquidGlass ? 26 : 10,
                     ),
                     child: Container(
                       height: MediaQuery.sizeOf(sheetContext).height * 0.66,
                       decoration: BoxDecoration(
                         color: palette.sheetBackground,
-                        borderRadius: BorderRadius.circular(30),
+                        borderRadius: BorderRadius.circular(32),
                         border: Border.all(
-                          color: palette.displayBorder.withValues(alpha: 0.65),
-                          width: 1.2,
+                          color: palette.displayBorder.withValues(alpha: 0.72),
+                          width: 1.3,
                         ),
                       ),
                       child: Column(
@@ -203,7 +210,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                               children: [
                                 Icon(
                                   Icons.history_rounded,
-                                  color: palette.titleColor,
+                                  color: palette.operatorHighlightColor,
                                   size: 20,
                                 ),
                                 const SizedBox(width: 8),
@@ -354,8 +361,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                                                 fontSize: 12,
                                                 onPressed: () {
                                                   setState(
-                                                    () =>
-                                                        _calculator.loadResult(
+                                                    () => _calculator
+                                                        .loadResult(
                                                           record.result,
                                                         ),
                                                   );
@@ -413,143 +420,116 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         autofocus: true,
         onKeyEvent: _handleKeyEvent,
         child: Scaffold(
-          body: AnimatedContainer(
-            duration: const Duration(milliseconds: 360),
-            curve: Curves.easeInOutCubic,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: palette.backgroundGradient,
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              LiquidBackdrop(
+                palette: palette,
+                liquidGlass: _liquidGlass,
+                shiftIndex: _interactionPulse,
               ),
-            ),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                // Luminous ambient orbs that refract through the Liquid Glass buttons
-                if (_liquidGlass) ...[
-                  AnimatedPositioned(
-                    duration: const Duration(milliseconds: 520),
-                    curve: Curves.easeOutCubic,
-                    top: _scientificExpanded ? -55 : -25,
-                    right: palette.isDark ? -65 : -45,
-                    child: _ambientOrb(palette.orbPrimary, 260),
-                  ),
-                  AnimatedPositioned(
-                    duration: const Duration(milliseconds: 520),
-                    curve: Curves.easeOutCubic,
-                    bottom: _scientificExpanded ? 110 : 75,
-                    left: palette.isDark ? -90 : -70,
-                    child: _ambientOrb(palette.orbSecondary, 280),
-                  ),
-                  AnimatedPositioned(
-                    duration: const Duration(milliseconds: 520),
-                    curve: Curves.easeOutCubic,
-                    bottom: -70,
-                    right: -40,
-                    child: _ambientOrb(palette.orbAccent, 240),
-                  ),
-                ],
-                SafeArea(
-                  child: OrientationBuilder(
-                    builder: (context, orientation) {
-                      final landscape = orientation == Orientation.landscape;
-                      return Center(
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: landscape ? 980 : 460,
-                          ),
-                          child: Padding(
-                            padding: landscape
-                                ? const EdgeInsets.fromLTRB(16, 6, 16, 8)
-                                : const EdgeInsets.fromLTRB(12, 8, 12, 14),
-                            child: LayoutBuilder(
-                              builder: (context, constraints) {
-                                final compact =
-                                    landscape || constraints.maxWidth < 360;
-                                return Column(
-                                  children: [
-                                    _buildHeader(
-                                      compact: compact,
-                                      showScientificToggle: !landscape,
-                                    ),
-                                    SizedBox(height: landscape ? 6 : 10),
-                                    Expanded(
-                                      child: landscape
-                                          ? _buildLandscapeLayout()
-                                          : _buildPortraitLayout(
-                                              compact: compact,
-                                            ),
-                                    ),
-                                  ],
-                                );
-                              },
-                            ),
+              SafeArea(
+                child: OrientationBuilder(
+                  builder: (context, orientation) {
+                    final landscape = orientation == Orientation.landscape;
+                    return Center(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: landscape ? 980 : 460,
+                        ),
+                        child: Padding(
+                          padding: landscape
+                              ? const EdgeInsets.fromLTRB(14, 6, 14, 8)
+                              : const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                          child: Column(
+                            children: [
+                              _buildHeader(compact: landscape),
+                              SizedBox(height: landscape ? 6 : 10),
+                              Expanded(
+                                child: landscape
+                                    ? _buildLandscapeLayout()
+                                    : _buildPortraitLayout(),
+                              ),
+                            ],
                           ),
                         ),
-                      );
-                    },
-                  ),
+                      ),
+                    );
+                  },
                 ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _ambientOrb(Color color, double size) {
-    return IgnorePointer(
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: RadialGradient(
-            colors: [
-              color,
-              color.withValues(alpha: color.a * 0.35),
-              color.withValues(alpha: 0.0),
+              ),
             ],
-            stops: const [0.0, 0.5, 1.0],
           ),
         ),
       ),
     );
   }
 
-  Widget _buildHeader({
-    required bool compact,
-    required bool showScientificToggle,
-  }) {
+  Widget _buildHeader({required bool compact}) {
     final palette = _palette;
     final buttonHeight = compact ? 34.0 : 38.0;
-    final controlGap = compact ? 6.0 : 8.0;
 
-    return Row(
-      children: [
-        // Theme toggle (Dark Slate <-> Light Warm Sand from the reference image)
-        SizedBox(
-          width: buttonHeight,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final narrow = !compact && constraints.maxWidth < 355;
+        final gap = narrow ? 5.0 : 7.0;
+        final fontSize = narrow ? 11.0 : 12.0;
+
+        final themeButton = SizedBox(
+          width: compact ? 112 : null,
           height: buttonHeight,
           child: CalculatorButton(
-            label: palette.isDark ? 'Modo claro' : 'Modo oscuro',
-            icon: palette.isDark
-                ? Icons.light_mode_rounded
-                : Icons.dark_mode_rounded,
+            label: 'Cambiar tema',
             tone: GlassButtonTone.control,
             palette: palette,
             liquidGlass: _liquidGlass,
-            fontSize: 17,
-            onPressed: _toggleTheme,
+            fontSize: fontSize,
+            onPressed: _cycleTheme,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: narrow ? 6 : 9),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: palette.swatchColor,
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        width: 1.2,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: palette.swatchColor.withValues(alpha: 0.7),
+                          blurRadius: 6,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  Flexible(
+                    child: Text(
+                      palette.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: palette.controlTone.foreground,
+                        fontSize: fontSize,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
-        SizedBox(width: controlGap),
-        // Liquid Glass mode toggle (Cristal <-> Clásico)
-        SizedBox(
+        );
+
+        final glassToggle = SizedBox(
+          width: compact ? 92 : null,
           height: buttonHeight,
-          width: compact ? 86 : 96,
           child: CalculatorButton(
             label: _liquidGlass ? 'Cristal' : 'Clásico',
             tone: _liquidGlass
@@ -557,112 +537,131 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 : GlassButtonTone.control,
             palette: palette,
             liquidGlass: _liquidGlass,
-            fontSize: 12,
+            fontSize: fontSize,
             onPressed: _toggleLiquidGlass,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  _liquidGlass
-                      ? Icons.auto_awesome_rounded
-                      : Icons.blur_off_rounded,
-                  size: 14,
-                  color: _liquidGlass
-                      ? palette.activeControlTone.foreground
-                      : palette.controlTone.foreground,
-                ),
-                const SizedBox(width: 4),
-                Flexible(
-                  child: Text(
-                    _liquidGlass ? 'Cristal' : 'Clásico',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: _liquidGlass
-                          ? palette.activeControlTone.foreground
-                          : palette.controlTone.foreground,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 5),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    _liquidGlass
+                        ? Icons.auto_awesome_rounded
+                        : Icons.blur_off_rounded,
+                    size: narrow ? 12 : 13.5,
+                    color: _liquidGlass
+                        ? palette.activeControlTone.foreground
+                        : palette.controlTone.foreground,
                   ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const Spacer(),
-        // History quick button
-        SizedBox(
-          width: buttonHeight,
-          height: buttonHeight,
-          child: CalculatorButton(
-            label: 'Historial',
-            tone: GlassButtonTone.control,
-            palette: palette,
-            liquidGlass: _liquidGlass,
-            fontSize: 18,
-            onPressed: _showHistory,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Icon(
-                  Icons.history_rounded,
-                  color: palette.controlTone.foreground,
-                  size: 18,
-                ),
-                if (_calculator.history.isNotEmpty)
-                  Positioned(
-                    top: 7,
-                    right: 7,
-                    child: Container(
-                      width: 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: palette.operatorTone.matteColor,
-                        border: Border.all(
-                          color: palette.controlTone.foreground.withValues(
-                            alpha: 0.4,
-                          ),
-                          width: 0.6,
-                        ),
+                  const SizedBox(width: 3),
+                  Flexible(
+                    child: Text(
+                      _liquidGlass ? 'Cristal' : 'Clásico',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: _liquidGlass
+                            ? palette.activeControlTone.foreground
+                            : palette.controlTone.foreground,
+                        fontSize: fontSize,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
-        if (showScientificToggle) ...[
-          SizedBox(width: controlGap),
-          SizedBox(
-            width: compact ? 92 : 102,
-            height: buttonHeight,
-            child: CalculatorButton(
-              label: _scientificExpanded ? 'Básica' : 'Científica',
-              tone: _scientificExpanded
-                  ? GlassButtonTone.activeControl
-                  : GlassButtonTone.control,
-              palette: palette,
-              liquidGlass: _liquidGlass,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              onPressed: () =>
-                  setState(() => _scientificExpanded = !_scientificExpanded),
+        );
+
+        return Row(
+          children: [
+            if (compact)
+              themeButton
+            else
+              Expanded(flex: narrow ? 30 : 28, child: themeButton),
+            SizedBox(width: gap),
+            if (compact)
+              glassToggle
+            else
+              Expanded(flex: narrow ? 25 : 24, child: glassToggle),
+            if (compact) const Spacer() else SizedBox(width: gap),
+            // History crystal icon with active glowing dot
+            SizedBox(
+              width: buttonHeight,
+              height: buttonHeight,
+              child: CalculatorButton(
+                label: 'Historial',
+                tone: GlassButtonTone.control,
+                palette: palette,
+                liquidGlass: _liquidGlass,
+                fontSize: 18,
+                onPressed: _showHistory,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Icon(
+                      Icons.history_rounded,
+                      color: palette.controlTone.foreground,
+                      size: 18,
+                    ),
+                    if (_calculator.history.isNotEmpty)
+                      Positioned(
+                        top: 6,
+                        right: 6,
+                        child: Container(
+                          width: 6.5,
+                          height: 6.5,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: palette.operatorHighlightColor,
+                            boxShadow: [
+                              BoxShadow(
+                                color: palette.operatorHighlightColor,
+                                blurRadius: 5,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
-          ),
-        ],
-      ],
+            if (!compact) ...[
+              SizedBox(width: gap),
+              Expanded(
+                flex: narrow ? 27 : 26,
+                child: SizedBox(
+                  height: buttonHeight,
+                  child: CalculatorButton(
+                    label: _scientificExpanded ? 'Básica' : 'Científica',
+                    tone: _scientificExpanded
+                        ? GlassButtonTone.activeControl
+                        : GlassButtonTone.control,
+                    palette: palette,
+                    liquidGlass: _liquidGlass,
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.w600,
+                    onPressed: () => setState(() {
+                      _scientificExpanded = !_scientificExpanded;
+                      _interactionPulse++;
+                    }),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 
-  Widget _buildPortraitLayout({required bool compact}) {
+  Widget _buildPortraitLayout() {
     return Column(
       children: [
         Expanded(
-          flex: compact
-              ? (_scientificExpanded ? 20 : 26)
-              : (_scientificExpanded ? 24 : 31),
+          flex: _scientificExpanded ? 23 : 30,
           child: CalculatorDisplay(
             expression: _calculator.expressionLabel,
             display: _calculator.display,
@@ -670,32 +669,40 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             errorMessage: _calculator.errorMessage,
             onCopy: () => _copy(_calculator.preview ?? _calculator.display),
             onSwipeBackspace: () => _press('⌫'),
+            onToggleDegrees: () => setState(_calculator.toggleDegrees),
             palette: _palette,
             liquidGlass: _liquidGlass,
             degrees: _calculator.degrees,
             hasMemory: _calculator.hasMemory,
+            memoryLabel: _calculator.memoryLabel,
             justCalculated: _calculator.justCalculated,
-            compact: compact,
+            pulseCount: _interactionPulse,
           ),
         ),
-        SizedBox(height: compact ? 7 : 10),
-        SizedBox(height: compact ? 32 : 36, child: _buildQuickControls()),
-        SizedBox(height: compact ? 7 : 10),
+        const SizedBox(height: 8),
+        SizedBox(height: 36, child: _buildQuickControls()),
+        const SizedBox(height: 10),
         AnimatedSize(
           duration: const Duration(milliseconds: 260),
           curve: Curves.easeInOutCubic,
           alignment: Alignment.topCenter,
           child: _scientificExpanded
               ? Padding(
-                  padding: EdgeInsets.only(bottom: compact ? 6 : 10),
+                  padding: const EdgeInsets.only(bottom: 10),
                   child: SizedBox(
-                    height: compact ? 122 : 146,
+                    height: 144,
                     child: _buildScientificGrid(columns: 6),
                   ),
                 )
               : const SizedBox(width: double.infinity, height: 0),
         ),
-        Expanded(flex: 55, child: _buildStandardKeyboard(compact: compact)),
+        Expanded(
+          flex: 56,
+          child: _buildGlassDock(
+            compact: false,
+            child: _buildStandardKeyboard(compact: false),
+          ),
+        ),
       ],
     );
   }
@@ -713,11 +720,14 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             errorMessage: _calculator.errorMessage,
             onCopy: () => _copy(_calculator.preview ?? _calculator.display),
             onSwipeBackspace: () => _press('⌫'),
+            onToggleDegrees: () => setState(_calculator.toggleDegrees),
             palette: _palette,
             liquidGlass: _liquidGlass,
             degrees: _calculator.degrees,
             hasMemory: _calculator.hasMemory,
+            memoryLabel: _calculator.memoryLabel,
             justCalculated: _calculator.justCalculated,
+            pulseCount: _interactionPulse,
           ),
         ),
         const SizedBox(height: 6),
@@ -725,15 +735,46 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         const SizedBox(height: 6),
         Expanded(
           flex: 58,
-          child: Row(
-            children: [
-              Expanded(flex: 5, child: _buildScientificGrid(columns: 4)),
-              const SizedBox(width: 10),
-              Expanded(flex: 6, child: _buildStandardKeyboard(compact: true)),
-            ],
+          child: _buildGlassDock(
+            compact: true,
+            child: Row(
+              children: [
+                Expanded(flex: 5, child: _buildScientificGrid(columns: 4)),
+                const SizedBox(width: 10),
+                Expanded(flex: 6, child: _buildStandardKeyboard(compact: true)),
+              ],
+            ),
           ),
         ),
       ],
+    );
+  }
+
+  /// Floating translucent crystal deck wrapping the keypad for layered 3D
+  /// Spatial / VisionOS depth in Liquid Glass mode.
+  Widget _buildGlassDock({required bool compact, required Widget child}) {
+    if (!_liquidGlass) return child;
+    final palette = _palette;
+    final radius = BorderRadius.circular(compact ? 24 : 34);
+
+    return ClipRRect(
+      borderRadius: radius,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+        child: Container(
+          padding: EdgeInsets.all(compact ? 8 : 12),
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: palette.dockFillColors,
+            ),
+            border: Border.all(color: palette.dockBorder, width: 1.15),
+          ),
+          child: child,
+        ),
+      ),
     );
   }
 
@@ -791,7 +832,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   }
 
   Widget _buildStandardKeyboard({required bool compact}) {
-    final gap = compact ? 7.0 : 12.0;
+    final gap = compact ? 7.0 : 11.0;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -861,14 +902,14 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       palette: _palette,
       liquidGlass: _liquidGlass,
       fontSize: fontSize,
-      fontWeight:
-          (tone == GlassButtonTone.operator || tone == GlassButtonTone.equals)
+      fontWeight: (tone == GlassButtonTone.operator ||
+              tone == GlassButtonTone.equals)
           ? FontWeight.w500
           : FontWeight.w400,
       borderRadius: 999,
       contentAlignment: isWideZero ? Alignment.centerLeft : Alignment.center,
       contentPadding: isWideZero
-          ? EdgeInsets.only(left: (colWidth * 0.42).clamp(18.0, 34.0))
+          ? EdgeInsets.only(left: (colWidth * 0.42).clamp(18.0, 32.0))
           : EdgeInsets.zero,
       onPressed: () => _press(key),
     );

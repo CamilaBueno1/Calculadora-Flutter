@@ -141,12 +141,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Clásico'), findsOneWidget);
 
-    // Switch back to Liquid Glass and enable dark mode.
+    // Switch back to Liquid Glass and cycle through Obsidiana -> Aurora -> Perla.
     await tester.tap(find.text('Clásico'));
-    await tester.tap(find.bySemanticsLabel('Modo oscuro'));
     await tester.pumpAndSettle();
     expect(find.text('Cristal'), findsOneWidget);
-    expect(find.bySemanticsLabel('Modo claro'), findsOneWidget);
+    expect(find.text('Obsidiana'), findsOneWidget);
+
+    await tester.tap(find.text('Obsidiana'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aurora'), findsOneWidget);
+
+    await tester.tap(find.text('Aurora'));
+    await tester.pumpAndSettle();
+    expect(find.text('Perla'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
